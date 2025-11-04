@@ -21,31 +21,36 @@ import io.ktor.client.request.put
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.http.ContentType
+import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders
 import io.ktor.http.URLProtocol
 import io.ktor.http.contentType
 import io.ktor.http.path
+import io.ktor.serialization.kotlinx.json.DefaultJson
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
+import kotlin.math.log
 
 class KtorClient {
 
     // https://jsonplaceholder.typicode.com/posts
     companion object {
         fun getClient(): HttpClient = HttpClient {
-            install(ContentNegotiation) {
-                json(json = Json {
+            
+            install(ContentNegotiation){
+                json(Json {
                     ignoreUnknownKeys = true
                 })
             }
-
-            install(HttpTimeout) {
-                socketTimeoutMillis = 3000
-                requestTimeoutMillis = 3000
+            
+            install(HttpTimeout){
                 connectTimeoutMillis = 3000
+                requestTimeoutMillis = 3000
+                socketTimeoutMillis = 3000
             }
-
-            install(DefaultRequest) {
+            
+            install(DefaultRequest){
+                
                 url {
                     host = "jsonplaceholder.typicode.com"
                     protocol = URLProtocol.HTTPS
@@ -53,14 +58,17 @@ class KtorClient {
                         append(HttpHeaders.Authorization, "faklfjalkfjlasjfalksf")
                     }
                 }
+                
             }
-
-            install(Logging) {
+            
+            install(Logging){
                 logger = Logger.ANDROID
                 level = LogLevel.ALL
+                
             }
-
+            
         }
+        
     }
 
     suspend fun getPosts(): List<Post> {
